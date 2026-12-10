@@ -7,7 +7,7 @@ if os.environ.get("WAYLAND_DISPLAY") and os.environ.get("DISPLAY"):
 from raylib import *
 from pyray import *
 WINDOW_WIDTH, WINDOW_HEIGHT = 1280, 720
-BALL_XVELOCITY = 200
-BALL_YVELOCITY = 200
+BALL_XVELOCITY = 400
+BALL_YVELOCITY = 400
 WALL_THICKNESS = 15
 FPS = 200
