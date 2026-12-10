@@ -29,11 +29,21 @@ class Game:
 		self.ball.draw()
 
 	def handle_collision(self, ball, players):
-		for player in players:
-			if (
-				(ball.pos.x + ball.radius >= player.pos.x) and
-				(ball.pos.x - ball.radius <= player.pos.x + player.width) and
-				(ball.pos.y + ball.radius >= player.pos.y) and
-				(ball.pos.y - ball.radius <= player.pos.y + player.height)
-			):
+		# left player collision
+		# sometimes the ball can go through the paddle if the ball is moving too fast, so we need to check if the ball is within the paddle's x range and y range
+		
+		if ball.pos.x - ball.radius <= players[0].pos.x + players[0].width and ball.pos.x - ball.radius >= players[0].pos.x:
+			if ball.pos.y + ball.radius >= players[0].pos.y and ball.pos.y - ball.radius <= players[0].pos.y + players[0].height:
 				ball.vel.x *= -1
+				ball.pos.x = players[0].pos.x + players[0].width + ball.radius
+				# change y velocity based on where the ball hit the paddle
+				hit_pos = (ball.pos.y - players[0].pos.y) / players[0].height
+				ball.vel.y = (hit_pos - 0.5) * 2 * BALL_YVELOCITY
+		# right player collision
+		if ball.pos.x + ball.radius >= players[1].pos.x and ball.pos.x + ball.radius <= players[1].pos.x + players[1].width:
+			if ball.pos.y + ball.radius >= players[1].pos.y and ball.pos.y - ball.radius <= players[1].pos.y + players[1].height:
+				ball.vel.x *= -1
+				ball.pos.x = players[1].pos.x - ball.radius
+				# change y velocity based on where the ball hit the paddle
+				hit_pos = (ball.pos.y - players[1].pos.y) / players[1].height
+				ball.vel.y = (hit_pos - 0.5) * 2 * BALL_YVELOCITY
