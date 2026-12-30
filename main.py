@@ -99,8 +99,8 @@ while not window_should_close():
 	# save agent logic
 	if is_key_pressed(KEY_S):
 		from save import save_agents
-		save_agents(agents)
-		print("Agents saved to best_agent.pkl")
+		save_agents(agents[best_agent_index])
+		print("Agents saved to saved.pkl")
 
 for texture in textures.values():
 	unload_texture(texture)
