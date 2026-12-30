@@ -1,7 +1,7 @@
 from settings import *
 from ball import Ball
 from rect import Rect
-from player import Player
+from vector import Vector
 # pong environment
 class Game:
 	def __init__(self):
@@ -11,15 +11,22 @@ class Game:
 			Rect(0, 0, WINDOW_WIDTH, WALL_THICKNESS),
 			Rect(0, WINDOW_HEIGHT-WALL_THICKNESS, WINDOW_WIDTH, WALL_THICKNESS)
 		]
-		self.players = [Player(50), Player(WINDOW_WIDTH - 70)]
+		self.players = [None, None]
 
 
-	def update(self):
-		dt = get_frame_time()
+	def update(self, dt=None):
+		if dt is None:
+			dt = get_frame_time()
 		self.handle_collision(self.ball, self.players)
 		self.ball.update(dt)
+		if self.ball.pos.x - self.ball.radius <= 0:
+			self.players[1].score += MISS_SCORE_REWARD
+			self.reset_ball(-1)
+		elif self.ball.pos.x + self.ball.radius >= WINDOW_WIDTH:
+			self.players[0].score += MISS_SCORE_REWARD
+			self.reset_ball(1)
 		for player in self.players:
-			player.update(dt)
+			player.update(self.ball, dt)
 
 	def draw(self):
 		for wall in self.walls:
@@ -28,10 +35,10 @@ class Game:
 			player.draw()
 		self.ball.draw()
 
+	# def init
+
 	def handle_collision(self, ball, players):
 		# left player collision
-		# sometimes the ball can go through the paddle if the ball is moving too fast, so we need to check if the ball is within the paddle's x range and y range
-		
 		if ball.pos.x - ball.radius <= players[0].pos.x + players[0].width and ball.pos.x - ball.radius >= players[0].pos.x:
 			if ball.pos.y + ball.radius >= players[0].pos.y and ball.pos.y - ball.radius <= players[0].pos.y + players[0].height:
 				ball.vel.x *= -1
@@ -39,6 +46,8 @@ class Game:
 				# change y velocity based on where the ball hit the paddle
 				hit_pos = (ball.pos.y - players[0].pos.y) / players[0].height
 				ball.vel.y = (hit_pos - 0.5) * 2 * BALL_YVELOCITY
+				self.players[0].score += HIT_SCORE_REWARD
+				
 		# right player collision
 		if ball.pos.x + ball.radius >= players[1].pos.x and ball.pos.x + ball.radius <= players[1].pos.x + players[1].width:
 			if ball.pos.y + ball.radius >= players[1].pos.y and ball.pos.y - ball.radius <= players[1].pos.y + players[1].height:
@@ -47,3 +56,16 @@ class Game:
 				# change y velocity based on where the ball hit the paddle
 				hit_pos = (ball.pos.y - players[1].pos.y) / players[1].height
 				ball.vel.y = (hit_pos - 0.5) * 2 * BALL_YVELOCITY
+				self.players[1].score += HIT_SCORE_REWARD
+
+	def reset_ball(self, horizontal_direction=1):
+		self.ball.pos = Vector(WINDOW_WIDTH/2, WINDOW_HEIGHT/2)
+		self.ball.vel = Vector(horizontal_direction * BALL_XVELOCITY, BALL_YVELOCITY)
+
+	def init(self, player1, player2):
+		self.players = [player1, player2]
+		player1.pos = Vector(20, WINDOW_HEIGHT/2 - player1.height/2)
+		player2.pos = Vector(WINDOW_WIDTH - 40, WINDOW_HEIGHT/2 - player2.height/2)
+		player1.score = 0
+		player2.score = 0
+		self.reset_ball()
