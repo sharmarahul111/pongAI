@@ -85,4 +85,12 @@ while not window_should_close():
 	)
 	draw_fps(20, 120)
 	end_drawing()
+
+
+	# save agent logic
+	if is_key_pressed(KEY_S):
+		from save import save_agents
+		save_agents(agents)
+		print("Agents saved to best_agent.pkl")
+
 close_window()
