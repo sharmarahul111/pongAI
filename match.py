@@ -16,7 +16,6 @@ textures = {
 }
 for texture in textures.values():
 	set_texture_filter(texture, TEXTURE_FILTER_POINT)
-SIMULATION_DT = 1 / FPS
 
 agent = load_agents("saved.pkl")
 game = Game()
@@ -25,7 +24,7 @@ game = Game()
 game.init(agent, agent.mutate(1, 0.0)[0])
 
 while not window_should_close():
-	game.update(SIMULATION_DT)
+	game.update(.06)
 
 	begin_drawing()
 	clear_background((55, 55, 55))

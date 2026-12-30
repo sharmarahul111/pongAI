@@ -10,7 +10,8 @@ class Network():
 		self.design = args
 		self.layers = []
 		for i in range(1,len(args)):
-			weights = np.random.randn(args[i-1], args[i])
+			scale = np.sqrt(2 / (args[i-1] + args[i]))
+			weights = np.random.randn(args[i-1], args[i]) * scale
 			biases = np.zeros(args[i])
 			self.layers.append(Layer(weights, biases))
 	

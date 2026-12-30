@@ -35,17 +35,35 @@ class Player(Rect):
 class AIPlayer(Player):
 	def __init__(self, x):
 		super().__init__(x)
-		self.network = Network(4, 4, 1)
+		self.network = Network(8, 8, 1)
 		self.score = 0
 	
 	def control(self, ball):
-		direction = self.network.forward(np.array([
-			abs(ball.pos.x - (self.pos.x + self.width/2)) / WINDOW_WIDTH,
-			(ball.pos.y - (self.pos.y + self.height/2)) / (WINDOW_HEIGHT/2),
+		if self.pos.x < WINDOW_WIDTH / 2:
+			paddle_x = self.pos.x + self.width + ball.radius
+		else:
+			paddle_x = self.pos.x - ball.radius
+
+		playfield_top = WALL_THICKNESS + ball.radius
+		playfield_bottom = WINDOW_HEIGHT - WALL_THICKNESS - ball.radius
+		playfield_height = playfield_bottom - playfield_top
+		paddle_center = self.pos.y + self.height / 2
+		paddle_min_center = WALL_THICKNESS + self.height / 2
+		paddle_max_center = WINDOW_HEIGHT - WALL_THICKNESS - self.height / 2
+		time_to_paddle = (paddle_x - ball.pos.x) / ball.vel.x
+		max_flight_time = WINDOW_WIDTH / abs(BALL_XVELOCITY)
+
+		inputs = np.array([
+			abs(paddle_x - ball.pos.x) / WINDOW_WIDTH,
+			2 * (ball.pos.y - playfield_top) / playfield_height - 1,
+			2 * (paddle_center - paddle_min_center) / (paddle_max_center - paddle_min_center) - 1,
+			np.clip(time_to_paddle / max_flight_time, -1, 1),
 			ball.vel.x / BALL_XVELOCITY,
-			ball.vel.y / BALL_YVELOCITY
-		]))[0]
-		return direction
+			ball.vel.y / BALL_YVELOCITY,
+			(ball.pos.y - playfield_top) / playfield_height,
+			(playfield_bottom - ball.pos.y) / playfield_height,
+		])
+		return self.network.forward(inputs)[0]
 
 	def update(self, ball, dt):
 		deltav = min(1,self.control(ball)) # get control

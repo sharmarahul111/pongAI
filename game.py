@@ -26,9 +26,11 @@ class Game:
 		self.ball.update(dt)
 		if self.ball.pos.x - self.ball.radius <= 0:
 			self.players[1].score += MISS_SCORE_REWARD
+			self.players[0].score -= MISS_SCORE_REWARD
 			self.reset_ball(-1)
 		elif self.ball.pos.x + self.ball.radius >= WINDOW_WIDTH:
 			self.players[0].score += MISS_SCORE_REWARD
+			self.players[1].score -= MISS_SCORE_REWARD
 			self.reset_ball(1)
 		for player in self.players:
 			player.update(self.ball, dt)
@@ -91,8 +93,8 @@ class Game:
 		)
 		# debugging
 		# draw a line from 0 to x at height predicted_y
-		if self.predicted_y is not None:
-			draw_line(0, int(self.predicted_y), int(WINDOW_WIDTH), int(self.predicted_y), GREEN)
+		# if self.predicted_y is not None:
+		# 	draw_line(0, int(self.predicted_y), int(WINDOW_WIDTH), int(self.predicted_y), GREEN)
 
 	# def init
 
