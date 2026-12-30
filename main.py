@@ -83,5 +83,6 @@ while not window_should_close():
 		f"Preview score: {games[i].players[0].score:.2f} - {games[i].players[1].score:.2f}",
 		20, 95, 20, WHITE
 	)
+	draw_fps(20, 120)
 	end_drawing()
 close_window()
