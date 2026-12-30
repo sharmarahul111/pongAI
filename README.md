@@ -8,7 +8,9 @@ The AI performs well, but it is not always accurate. More training may improve i
 
 <img width="1280" height="720" alt="Pong AI match" src="https://github.com/user-attachments/assets/7771e00c-21a2-4a96-9f03-ff8c3131edb5" />
 
-<br/>
+<br/><br/>
+
+
 The trainer runs 50 agents in 25 simultaneous matches, evaluating them over four rounds per generation. Pressing **S** in the game window saves the current best agent to `saved.pkl`. If that file exists when training starts, it is loaded into the initial population.
 
 ## Run
