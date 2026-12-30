@@ -2,9 +2,5 @@
 
 A Pong simulation where neural-network AIs evolve through generations.
 
-
-### Todo
-- need better scoring since it peaks at 20 and better agents are not selected
-- adjust ball and agent movement velocity
-- save best agent for future use
-- see games by better agents in longer time frame
+### Best AI playing with another version of itself
+<img width="1280" height="720" alt="pongAI" src="https://github.com/user-attachments/assets/7771e00c-21a2-4a96-9f03-ff8c3131edb5" />
