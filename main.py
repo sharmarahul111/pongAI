@@ -77,9 +77,9 @@ while not window_should_close():
 	begin_drawing()
 	clear_background((55, 55, 55))
 	i = best_agent_index // 2
-	games[i].draw()
-	draw_text(f"Generation: {generation}", 20, 20, 20, WHITE)
-	draw_text(f"Best Score: {best_score}", 20, 45, 20, WHITE)
+	games[i].draw(textures)
+	draw_text(f"Generation: {generation}, Time: {elapsed:.2f}/{MATCH_DURATION:.2f}", 20, 20, 20, WHITE)
+	draw_text(f"Best Score: {best_score:.2f}", 20, 45, 20, WHITE)
 	if best_agent is None:
 		draw_text(f"Match: {i + 1} / {MATCH_COUNT}", 20, 70, 20, WHITE)
 	else:

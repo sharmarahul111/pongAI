@@ -119,7 +119,8 @@ class Game:
 
 	def reset_ball(self, horizontal_direction=1):
 		self.ball.pos = Vector(WINDOW_WIDTH/2, WINDOW_HEIGHT/2)
-		self.ball.vel = Vector(horizontal_direction * BALL_XVELOCITY, BALL_YVELOCITY*random.uniform(-1, 1))
+		direction = random.choice([-1, 1])
+		self.ball.vel = Vector(horizontal_direction * BALL_XVELOCITY*direction, BALL_YVELOCITY*random.uniform(-1, 1))
 
 	def init(self, player1, player2):
 		self.players = [player1, player2]
