@@ -12,11 +12,14 @@ class Game:
 			Rect(0, WINDOW_HEIGHT-WALL_THICKNESS, WINDOW_WIDTH, WALL_THICKNESS)
 		]
 		self.players = [None, None]
+		# debugging
+		self.predicted_y = None
 
 
 	def update(self, dt=None):
 		if dt is None:
 			dt = get_frame_time()
+		self.reward_tracking(dt)
 		self.handle_collision(self.ball, self.players)
 		self.ball.update(dt)
 		if self.ball.pos.x - self.ball.radius <= 0:
@@ -28,12 +31,46 @@ class Game:
 		for player in self.players:
 			player.update(self.ball, dt)
 
+	def reward_tracking(self, dt):
+		ball = self.ball
+		min_y = WALL_THICKNESS + ball.radius
+		max_y = WINDOW_HEIGHT - WALL_THICKNESS - ball.radius
+		bounce_height = max_y - min_y
+
+		for index, player in enumerate(self.players):
+			if index == 0:
+				if ball.vel.x >= 0:
+					continue
+				paddle_x = player.pos.x + player.width + ball.radius
+			else:
+				if ball.vel.x <= 0:
+					continue
+				paddle_x = player.pos.x - ball.radius
+
+			time_to_paddle = abs(paddle_x - ball.pos.x) / abs(ball.vel.x)
+			projected_y = ball.pos.y + ball.vel.y * time_to_paddle
+			reflected_y = (projected_y - min_y) % (2 * bounce_height)
+			if reflected_y > bounce_height:
+				reflected_y = 2 * bounce_height - reflected_y
+			predicted_y = min_y + reflected_y
+			# debugging
+			self.predicted_y = predicted_y
+
+			paddle_center = player.pos.y + player.height / 2
+			error = abs(predicted_y - paddle_center)
+			accuracy = max(0, 1 - error / (WINDOW_HEIGHT / 2))
+			player.score += accuracy * TRACKING_SCORE_RATE * dt
+
 	def draw(self):
 		for wall in self.walls:
 			wall.draw()
 		for player in self.players:
 			player.draw()
 		self.ball.draw()
+		# debugging
+		# draw a line from 0 to x at height predicted_y
+		if self.predicted_y is not None:
+			draw_line(0, int(self.predicted_y), int(WINDOW_WIDTH), int(self.predicted_y), GREEN)
 
 	# def init
 

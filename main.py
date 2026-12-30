@@ -9,7 +9,7 @@ set_target_fps(FPS)
 
 MATCH_COUNT = 100
 POPULATION_SIZE = MATCH_COUNT * 2
-MATCH_DURATION = 10
+MATCH_DURATION = 25
 SIMULATION_STEPS_PER_FRAME = 5
 SIMULATION_DT = 1 / FPS
 
@@ -80,7 +80,7 @@ while not window_should_close():
 			20, 70, 20, WHITE
 		)
 	draw_text(
-		f"Preview score: {games[i].players[0].score} - {games[i].players[1].score}",
+		f"Preview score: {games[i].players[0].score:.2f} - {games[i].players[1].score:.2f}",
 		20, 95, 20, WHITE
 	)
 	end_drawing()
