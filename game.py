@@ -63,12 +63,32 @@ class Game:
 			accuracy = max(0, 1 - error / (WINDOW_HEIGHT / 2))
 			player.score += accuracy * TRACKING_SCORE_RATE * dt
 
-	def draw(self):
+	def draw(self, textures):
+		wall_texture = textures["wall"]
 		for wall in self.walls:
-			wall.draw()
-		for player in self.players:
-			player.draw()
-		self.ball.draw()
+			for x in range(
+				int(wall.pos.x),
+				int(wall.pos.x + wall.width),
+				wall_texture.width
+			):
+				draw_texture(wall_texture, x, int(wall.pos.y), WHITE)
+
+		for index, player in enumerate(self.players):
+			paddle_key = "paddle_left" if index == 0 else "paddle_right"
+			draw_texture(
+				textures[paddle_key],
+				int(player.pos.x),
+				int(player.pos.y),
+				WHITE
+			)
+
+		ball_texture = textures["ball"]
+		draw_texture(
+			ball_texture,
+			int(self.ball.pos.x - ball_texture.width / 2),
+			int(self.ball.pos.y - ball_texture.height / 2),
+			WHITE
+		)
 		# debugging
 		# draw a line from 0 to x at height predicted_y
 		if self.predicted_y is not None:

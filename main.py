@@ -7,6 +7,15 @@ from game import Game
 init_window(WINDOW_WIDTH, WINDOW_HEIGHT, "Pong AI")
 set_target_fps(FPS)
 
+textures = {
+	"ball": load_texture("assets/ball.png"),
+	"paddle_left": load_texture("assets/paddle-left.png"),
+	"paddle_right": load_texture("assets/paddle-right.png"),
+	"wall": load_texture("assets/wall-tile.png"),
+}
+for texture in textures.values():
+	set_texture_filter(texture, TEXTURE_FILTER_POINT)
+
 MATCH_COUNT = 100
 POPULATION_SIZE = MATCH_COUNT * 2
 MATCH_DURATION = 25
@@ -93,4 +102,6 @@ while not window_should_close():
 		save_agents(agents)
 		print("Agents saved to best_agent.pkl")
 
+for texture in textures.values():
+	unload_texture(texture)
 close_window()
