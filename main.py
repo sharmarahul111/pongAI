@@ -1,18 +1,74 @@
+import random
+
+from player import AIPlayer
 from settings import *
 from game import Game
 
 init_window(WINDOW_WIDTH, WINDOW_HEIGHT, "Pong AI")
 set_target_fps(FPS)
 
-game = Game()
+MATCH_COUNT = 100
+POPULATION_SIZE = MATCH_COUNT * 2
+MATCH_DURATION = 10
+SIMULATION_STEPS_PER_FRAME = 5
+SIMULATION_DT = 1 / FPS
+
+agents = [AIPlayer(0) for _ in range(POPULATION_SIZE)]
+games = [Game() for _ in range(MATCH_COUNT)]
+generation = 0
+elapsed = 0
+
+best_score = 0
+best_agent = 0
+
+def start_generation():
+	global best_agent
+	random.shuffle(agents)
+	# i want to store the agent index with highest score in best_agent variable
+	best_agent = agents.index(max(agents, key=lambda agent: agent.score))
+	for index, game in enumerate(games):
+		game.init(agents[index * 2], agents[index * 2 + 1])
+
+
+def next_generation():
+	global agents, generation, elapsed, best_score
+	agents.sort(key=lambda agent: agent.score, reverse=True)
+	generation += 1
+	if agents[0].score > best_score:
+		best_score = agents[0].score
+	print(f"Generation {generation} - Best Score: {agents[0].score}")
+
+	parents = agents[:2]
+	agents = parents + [
+		parents[index % 2].mutate(1, 0.1)[0]
+		for index in range(POPULATION_SIZE - len(parents))
+	]
+	elapsed = 0
+	start_generation()
+
+
+start_generation()
 
 while not window_should_close():
-	# updating
-	game.update()
+	for _ in range(SIMULATION_STEPS_PER_FRAME):
+		for game in games:
+			game.update(SIMULATION_DT)
+		elapsed += SIMULATION_DT
+		if elapsed >= MATCH_DURATION:
+			next_generation()
+			break
 
-	# drawing
 	begin_drawing()
 	clear_background((55, 55, 55))
-	game.draw()
+	# find best agent's game
+	i = best_agent // 2
+	games[i].draw()
+	draw_text(f"Generation: {generation}", 20, 20, 20, WHITE)
+	draw_text(f"Best Score: {best_score}", 20, 45, 20, WHITE)
+	draw_text(f"Match: {i + 1} / {MATCH_COUNT}", 20, 70, 20, WHITE)
+	draw_text(
+		f"Preview score: {games[i].players[0].score} - {games[i].players[1].score}",
+		20, 95, 20, WHITE
+	)
 	end_drawing()
 close_window()
