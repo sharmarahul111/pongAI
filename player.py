@@ -35,18 +35,17 @@ class Player(Rect):
 class AIPlayer(Player):
 	def __init__(self, x):
 		super().__init__(x)
-		self.network = Network(2, 2 , 1)
+		self.network = Network(4, 4, 1)
 		self.score = 0
 	
 	def control(self, ball):
-		dist = abs(ball.pos.x - self.pos.x)
-		ydist = (ball.pos.y - (self.pos.y + self.height/2))
-
-		deltav = self.network.forward(np.array([
-			dist / WINDOW_WIDTH,
-			ydist / WINDOW_HEIGHT
+		direction = self.network.forward(np.array([
+			abs(ball.pos.x - (self.pos.x + self.width/2)) / WINDOW_WIDTH,
+			(ball.pos.y - (self.pos.y + self.height/2)) / (WINDOW_HEIGHT/2),
+			ball.vel.x / BALL_XVELOCITY,
+			ball.vel.y / BALL_YVELOCITY
 		]))[0]
-		return (deltav-.5)*2
+		return direction
 
 	def update(self, ball, dt):
 		deltav = self.control(ball) # get control

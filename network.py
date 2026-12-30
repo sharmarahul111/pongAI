@@ -10,7 +10,7 @@ class Network():
 		self.design = args
 		self.layers = []
 		for i in range(1,len(args)):
-			weights = np.random.randn(args[i-1], args[i])*.2
+			weights = np.random.randn(args[i-1], args[i])
 			biases = np.zeros(args[i])
 			self.layers.append(Layer(weights, biases))
 	
@@ -47,11 +47,9 @@ class Network():
 
 	def forward(self, inp):
 		activation = inp
-		for i in range(len(self.layers)-1):
-			activation = activation @ self.layers[i].weights + self.layers[i].biases
+		for layer in self.layers:
+			activation = activation @ layer.weights + layer.biases
 			activation = self.tanh(activation)
-		activation = activation @ self.layers[-1].weights + self.layers[-1].biases
-		activation = self.tanh(activation)
 		return activation
 
 	def mutate(self, diversity=.1):

@@ -19,29 +19,36 @@ generation = 0
 elapsed = 0
 
 best_score = 0
-best_agent = 0
+best_agent = None
+best_agent_index = 0
 
 def start_generation():
-	global best_agent
+	global best_agent_index
 	random.shuffle(agents)
-	# i want to store the agent index with highest score in best_agent variable
-	best_agent = agents.index(max(agents, key=lambda agent: agent.score))
 	for index, game in enumerate(games):
 		game.init(agents[index * 2], agents[index * 2 + 1])
+	if best_agent is not None:
+		best_agent_index = next(
+			index for index, agent in enumerate(agents) if agent is best_agent
+		)
 
 
 def next_generation():
-	global agents, generation, elapsed, best_score
+	global agents, generation, elapsed, best_score, best_agent
 	agents.sort(key=lambda agent: agent.score, reverse=True)
 	generation += 1
+	best_agent = agents[0]
 	if agents[0].score > best_score:
 		best_score = agents[0].score
 	print(f"Generation {generation} - Best Score: {agents[0].score}")
 
 	parents = agents[:2]
+	random_agent_count = POPULATION_SIZE // 4
 	agents = parents + [
 		parents[index % 2].mutate(1, 0.1)[0]
-		for index in range(POPULATION_SIZE - len(parents))
+		for index in range(POPULATION_SIZE - len(parents) - random_agent_count)
+	] + [
+		AIPlayer(0) for _ in range(random_agent_count)
 	]
 	elapsed = 0
 	start_generation()
@@ -60,12 +67,18 @@ while not window_should_close():
 
 	begin_drawing()
 	clear_background((55, 55, 55))
-	# find best agent's game
-	i = best_agent // 2
+	i = best_agent_index // 2
 	games[i].draw()
 	draw_text(f"Generation: {generation}", 20, 20, 20, WHITE)
 	draw_text(f"Best Score: {best_score}", 20, 45, 20, WHITE)
-	draw_text(f"Match: {i + 1} / {MATCH_COUNT}", 20, 70, 20, WHITE)
+	if best_agent is None:
+		draw_text(f"Match: {i + 1} / {MATCH_COUNT}", 20, 70, 20, WHITE)
+	else:
+		side = "left" if best_agent_index % 2 == 0 else "right"
+		draw_text(
+			f"Best agent match: {i + 1} / {MATCH_COUNT} ({side})",
+			20, 70, 20, WHITE
+		)
 	draw_text(
 		f"Preview score: {games[i].players[0].score} - {games[i].players[1].score}",
 		20, 95, 20, WHITE
