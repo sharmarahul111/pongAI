@@ -48,8 +48,8 @@ class AIPlayer(Player):
 		return direction
 
 	def update(self, ball, dt):
-		deltav = self.control(ball) # get control
-		self.vel = Vector(0, deltav * 600 * dt)
+		deltav = min(1,self.control(ball)) # get control
+		self.vel = Vector(0, deltav * 500 * dt)
 		self.pos += self.vel
 		if self.pos.y <= WALL_THICKNESS:
 			self.pos.y = WALL_THICKNESS
